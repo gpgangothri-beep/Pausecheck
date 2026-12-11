@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PauseCheck</title>
+<meta name="claude:search" content="PauseCheck is a working prototype of a student safety app. Paste a message, answer call questions or check an image to get a Green, Amber or Red scam risk with reasons and Stop, Verify, Act steps. Includes a safe-word vault and scam reporting. Looks like a phone app inside a frame.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef3;--app:#f6f9fb;--card:#fff;--ink:#10263b;--mute:#5b6f80;--line:#d9e3ea;--brand:#0f6b73;--brand2:#0a4d54;--g:#1f9d62;--gb:#e0f5ea;--a:#c77a00;--ab:#fff1d6;--r:#d23b3b;--rb:#fde4e4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1219;--app:#0f1b25;--card:#162532;--ink:#e6eff5;--mute:#93a8b8;--line:#25384a;--brand:#3fc1c9;--brand2:#2a9aa2;--gb:#123826;--ab:#3d2c0a;--rb:#43191b;--g:#47d08a;--a:#f0b04a;--r:#ff7a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1219;--app:#0f1b25;--card:#162532;--ink:#e6eff5;--mute:#93a8b8;--line:#25384a;--brand:#3fc1c9;--brand2:#2a9aa2;--gb:#123826;--ab:#3d2c0a;--rb:#43191b;--g:#47d08a;--a:#f0b04a;--r:#ff7a7a;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);font:15px/1.45 Figtree,system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+#phone{width:100%;max-width:400px;height:100%;max-height:820px;background:var(--app);display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(min-width:520px){#phone{border-radius:34px;border:8px solid var(--ink);height:min(820px,96vh)}}
+header{padding:14px 18px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;font-weight:800;flex:1}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center}
+.logo i{display:block;width:4px;height:12px;background:#fff;border-radius:2px;margin:0 2px;float:left}
+#back{border:0;background:var(--card);color:var(--ink);border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer;display:none;border:1px solid var(--line)}
+main{flex:1;overflow-y:auto;padding:4px 18px 18px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 0 12px;font:600 12px Figtree,sans-serif;cursor:pointer}
+nav button.on{color:var(--brand)}nav b{display:block;font-size:19px;margin-bottom:1px}
+.hero{background:var(--brand2);color:#fff;border-radius:20px;padding:20px;margin:6px 0 16px}
+.hero h2{font-size:26px;line-height:1.1;font-weight:800}.hero p{margin:8px 0 0;opacity:.85}
+.steps{display:flex;gap:6px;margin-top:14px}.steps span{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:7px 4px;text-align:center;font-weight:700;font-size:13px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.tile b{display:block;font:700 16px 'Bricolage Grotesque',sans-serif;margin:6px 0 2px}.tile small{color:var(--mute)}.tile em{font-style:normal;font-size:24px}
+.tip{background:var(--ab);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
+label.l{display:block;font-weight:600;margin:4px 0 6px}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;font:inherit}
+textarea{min-height:140px;resize:vertical}textarea:focus,input:focus,button:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font:700 16px Figtree,sans-serif;background:var(--brand);color:#fff;margin-top:12px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 11px;font:500 13px Figtree,sans-serif;cursor:pointer}
+.q{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
+.q input{width:22px;height:22px;accent-color:var(--brand)}
+.res{border-radius:20px;padding:18px;margin-bottom:12px}
+.res.G{background:var(--gb)}.res.A{background:var(--ab)}.res.R{background:var(--rb)}
+.res .badge{display:inline-block;color:#fff;font:800 13px Figtree;padding:4px 12px;border-radius:20px}
+.G .badge{background:var(--g)}.A .badge{background:var(--a)}.R .badge{background:var(--r)}
+.res h2{font-size:24px;margin:10px 0 4px}
+.meter{height:8px;border-radius:5px;background:rgba(0,0,0,.12);margin-top:12px;overflow:hidden}.meter i{display:block;height:100%;background:currentColor;transition:width .6s}
+.G .meter{color:var(--g)}.A .meter{color:var(--a)}.R .meter{color:var(--r)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:6px}.card ul{margin:0;padding-left:18px}.card li{margin:3px 0}
+.step{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.step b{background:var(--brand);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;flex:none}
+.row{display:flex;gap:8px}.row .btn{margin-top:6px;font-size:14px;padding:11px 6px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:8px}.sw button{border:0;background:none;color:var(--r);font-weight:700;cursor:pointer}
+.mask{letter-spacing:3px}
+#toast{position:absolute;left:50%;bottom:78px;transform:translate(-50%,20px);background:var(--ink);color:var(--app);padding:10px 16px;border-radius:20px;opacity:0;transition:.25s;pointer-events:none;font-weight:600;font-size:14px;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.prev{max-width:100%;max-height:160px;border-radius:12px;margin-top:8px;display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phone">
+<header><button id="back" aria-label="Back">‹</button><div class="logo"><i></i><i></i></div><h1 id="ttl">PauseCheck</h1></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), main=$('#main');
+let tab='home', last='home', safe=[];
+try{safe=JSON.parse(localStorage.getItem('pc_safe')||'[]')}catch(e){}
+function save(){try{localStorage.setItem('pc_safe',JSON.stringify(safe))}catch(e){}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+const tabs=[['home','⌂','Home'],['msg','✉','Message'],['call','☎','Call'],['img','▣','Image'],['safe','🔑','Safe words']];
+$('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+$('#back').onclick=()=>go(last);
+function go(t){tab=t;last=t==='result'?last:'home';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('#back').style.display=t==='result'?'block':'none';
+ ({home,msg,call,img,safe:safeView})[t]();main.scrollTop=0}
+function home(){$('#ttl').textContent='PauseCheck';main.innerHTML=`
+<div class="hero"><h2>Pause. Verify. Then act.</h2><p>Check a message, image or call in seconds before you pay, share or forward.</p>
+<div class="steps"><span>STOP</span><span>VERIFY</span><span>ACT</span></div></div>
+<div class="tiles">
+<button class="tile" onclick="go('msg')"><em>✉</em><b>Check message</b><small>Paste text or link</small></button>
+<button class="tile" onclick="go('call')"><em>☎</em><b>Check call</b><small>Voice clone red flags</small></button>
+<button class="tile" onclick="go('img')"><em>▣</em><b>Check image</b><small>Edited or reused?</small></button>
+<button class="tile" onclick="go('safe')"><em>🔑</em><b>Safe words</b><small>Prove who is calling</small></button></div>
+<div class="tip"><b>Remember:</b> no real bank, college or officer will ask you for your OTP.</div>`}
+const samples=['Your account will be blocked today. Click bit.ly/kyc-sbi and share the OTP to update KYC.','Hi, this is HOD. Send your USN and Aadhaar number immediately, exam fee must be paid by 5 pm.','Class is shifted to 10 am tomorrow in Room 204. Please inform others.'];
+function msg(){$('#ttl').textContent='Check message';main.innerHTML=`
+<label class="l" for="t">Paste the message</label><textarea id="t" placeholder="Paste the suspicious text here"></textarea>
+<div class="chips"><span style="color:var(--mute);font-size:13px;align-self:center">Try:</span>${['Fake bank','Fake HOD','Genuine'].map((n,i)=>`<button class="chip" data-i="${i}">${n}</button>`).join('')}</div>
+<button class="btn" id="go">Scan message</button>
+<p style="color:var(--mute);font-size:13px">Runs on your phone. OTPs and Aadhaar numbers are hidden and never saved.</p>`;
+ main.querySelectorAll('.chip').forEach(c=>c.onclick=()=>$('#t').value=samples[c.dataset.i]);
+ $('#go').onclick=()=>{const v=$('#t').value.trim();if(!v)return toast('Paste a message first');scan(v)}}
+const rules=[
+ [/\b(today|immediately|urgent|right now|asap|within \d+|last chance|expire[sd]?|blocked|suspended|deadline|by \d+ ?(am|pm))\b/i,2,'Creates urgency or panic'],
+ [/\b(otp|aadhaa?r|usn|pin|cvv|password|card number|account number)\b/i,4,'Asks for OTP, Aadhaar, USN or other private data'],
+ [/(https?:\/\/|www\.|bit\.ly|tinyurl|goo\.gl|\b[\w-]+\.(xyz|top|click|link|info)\b)/i,2,'Contains a link that may be fake or shortened'],
+ [/\b(pay|payment|transfer|send money|upi|fee|fine|processing|refund)\b|₹|\brs\.? ?\d/i,2,'Asks for money or a payment'],
+ [/\b(forward|share (this )?with (all|everyone)|viral|send to \d+)/i,2,'Pushes you to forward to many people'],
+ [/\b(won|lottery|prize|scholarship|job offer|selected|reward)\b/i,1,'Offers a prize, job or scholarship'],
+ [/\b(hod|principal|dean|bank|kyc|sbi|rbi|police|dad|papa|mom|mummy|sir|madam)\b/i,1,'Claims to be an authority or family member']];
+function scan(text){let s=0,why=[];rules.forEach(r=>{if(r[0].test(text)){s+=r[1];why.push(r[2])}});
+ const lvl=s>=6?'R':s>=3?'A':'G';
+ if(lvl==='G')why=['No urgency, link or private data request found'];
+ show(lvl,Math.min(100,s*12+6),why,'Message check')}
+function call(){$('#ttl').textContent='Check call';const qs=['The caller needs money or help urgently','They say keep it a secret','The number is new or unknown','The voice sounds slightly off or robotic','They ask for OTP, card or ID details','They refuse a callback or the safe word'];
+ main.innerHTML=`<p style="margin-top:0">Tap everything that is true about the call.</p>`+qs.map((q,i)=>`<label class="q"><input type="checkbox" value="${i}">${q}</label>`).join('')+`<button class="btn" id="go">Get verdict</button>`;
+ $('#go').onclick=()=>{const c=[...main.querySelectorAll('input:checked')].map(i=>+i.value);const w=[2,2,1,2,3,3];
+  const s=c.reduce((a,i)=>a+w[i],0);const lvl=s>=6?'R':s>=3?'A':'G';
+  show(lvl,Math.min(100,s*9+4),lvl==='G'?['No major red flags. Still call back if money is involved']:c.map(i=>qs[i]),'Call check',true)}}
+function img(){$('#ttl').textContent='Check image';const qs=['Text or numbers look edited or blurry','No clear source or news link','Says forward to everyone','Looks like an old photo reused','Details do not match (date, place, logo)'];
+ main.innerHTML=`<label class="l" for="f">Upload the image</label><input type="file" id="f" accept="image/*" style="width:100%"><img id="pv" class="prev" alt="Preview of the image to check">
+ <p style="margin:14px 0 8px">What do you notice?</p>`+qs.map((q,i)=>`<label class="q"><input type="checkbox" value="${i}">${q}</label>`).join('')+`<button class="btn" id="go">Check image</button>`;
+ $('#f').onchange=e=>{const f=e.target.files[0];if(f){$('#pv').src=URL.createObjectURL(f);$('#pv').style.display='block'}};
+ $('#go').onclick=()=>{const c=[...main.querySelectorAll('input:checked')].map(i=>+i.value);const s=c.length;const lvl=s>=3?'R':s>=1?'A':'G';
+  show(lvl,Math.min(100,s*22+4),s?c.map(i=>qs[i]):['No warning signs ticked. Search the image online to confirm its source'],'Image check')}}
+const steps={R:['Stop. Do not reply, click or pay.','Verify. Call back on a saved or official number.','Ask for the safe word if it is someone you know.','Report it and warn your friends.'],
+ A:['Pause before replying.','Verify using another channel (call, in person).','Act only after you get a confirmation.'],
+ G:['Continue with normal care.','Never share OTP or Aadhaar even with known senders.']};
+const head={R:['High risk','Likely a scam'],A:['Medium risk','Be careful'],G:['Low risk','Looks fine']};
+function show(l,pct,why,title){tab='result';last=({'Message check':'msg','Call check':'call','Image check':'img'})[title];$('#ttl').textContent=title;$('#back').style.display='block';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+ const nm={R:'RED',A:'AMBER',G:'GREEN'}[l];
+ main.innerHTML=`<div class="res ${l}"><span class="badge">${nm}</span><h2>${head[l][1]}</h2><div style="color:var(--mute)">${head[l][0]}</div><div class="meter"><i style="width:0" id="m"></i></div></div>
+ <div class="card"><h3>Why</h3><ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul></div>
+ <div class="card"><h3>What to do</h3>${steps[l].map((s,i)=>`<div class="step"><b>${i+1}</b><span>${s}</span></div>`).join('')}</div>
+ <div class="row"><button class="btn alt" data-a="warn">Warn friends</button><button class="btn alt" data-a="fake">Mark fake</button><button class="btn" data-a="rep">Report</button></div>`;
+ setTimeout(()=>{const m=$('#m');if(m)m.style.width=pct+'%'},50);
+ main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+  if(a==='warn'){const t='Scam alert: I checked a suspicious message with PauseCheck. Pause and verify before you pay or share.';try{navigator.clipboard.writeText(t)}catch(e){}toast('Warning copied. Paste it in your group')}
+  else if(a==='fake')toast('Marked as fake');else toast('Report sent to campus cyber cell (demo)')})}
+function safeView(){$('#ttl').textContent='Safe words';
+ main.innerHTML=`<p style="margin-top:0">A cloned voice can copy how someone sounds, but not a secret word. Set one with each family member and faculty contact.</p>
+ <input type="text" id="p" placeholder="Person (e.g. Dad)" aria-label="Person"><div style="height:8px"></div><input type="text" id="w" placeholder="Secret word" aria-label="Secret word">
+ <button class="btn" id="add">Save safe word</button><div style="height:14px"></div><div id="list"></div>`;
+ const draw=()=>{$('#list').innerHTML=safe.length?safe.map((s,i)=>`<div class="card sw"><div><b>${s.p}</b><div class="mask">${'•'.repeat(Math.max(5,s.w.length))}</div></div><span><button data-v="${i}">Reveal</button><button data-d="${i}">Delete</button></span></div>`).join(''):'<div class="card" style="color:var(--mute)">No safe words yet. Add one for your parents first.</div>'};
+ draw();
+ $('#add').onclick=()=>{const p=$('#p').value.trim(),w=$('#w').value.trim();if(!p||!w)return toast('Enter a person and a word');safe.push({p,w});save();$('#p').value=$('#w').value='';draw();toast('Safe word saved')};
+ $('#list').onclick=e=>{const d=e.target.dataset;if(d.d!==undefined){safe.splice(+d.d,1);save();draw()}if(d.v!==undefined){toast('Safe word: '+safe[+d.v].w)}}}
+go('home');
+</script>
+</body>
+</html>
